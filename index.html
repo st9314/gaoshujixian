@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高等数学 · 极限刷题</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2317395c'/%3E%3Ctext x='50' y='73' font-size='62' text-anchor='middle' fill='white' font-family='serif'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#eef1f6; --card:#ffffff; --ink:#1f2429; --ink2:#4a525b; --muted:#8a939d;
+  --accent:#17395c; --accent2:#2a5d9f; --red:#b23a2f; --ok:#0d6b52;
+  --line:#e3e8ef; --line2:#eef2f7; --shadow:0 8px 30px rgba(23,57,92,.08);
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Times New Roman",SimSun,"宋体",serif; font-size:16px; line-height:1.75;
+}
+button{ font-family:"Microsoft YaHei","SimHei",sans-serif; }
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20; background:linear-gradient(180deg,#1b3f66,#17395c);
+  color:#fff; padding:14px 22px 0; box-shadow:0 2px 14px rgba(23,57,92,.18);
+}
+.topbar .row{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+.brand{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:19px; font-weight:800;
+  letter-spacing:.04em; }
+.brand span{ font-size:11.5px; font-weight:400; color:#b9c9dc; margin-left:10px; letter-spacing:.08em; }
+.tabs{ display:flex; gap:6px; margin:10px 0 0; }
+.tabs button{
+  background:transparent; border:0; color:#c8d6e6; padding:9px 16px; border-radius:9px 9px 0 0;
+  font-size:14px; cursor:pointer; letter-spacing:.05em;
+}
+.tabs button:hover{ color:#fff; background:rgba(255,255,255,.08); }
+.tabs button.on{ background:var(--bg); color:var(--accent); font-weight:700; }
+
+/* ---------- layout ---------- */
+.wrap{ max-width:880px; margin:0 auto; padding:26px 18px 40px; }
+.navcard{ margin-top:16px; padding:14px 18px 16px; }
+.navhead{ display:flex; align-items:center; gap:14px; margin-bottom:10px;
+  font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:13px; }
+.legend{ margin-left:auto; display:flex; align-items:center; gap:5px; color:var(--muted); font-size:12px; }
+.legend i{ width:11px; height:11px; border-radius:3px; background:#f0f3f8; border:1px solid var(--line); display:inline-block; }
+.legend i.ok{ background:#e3f5ec; border-color:#bfe3d2; margin-left:8px; }
+.legend i.bad{ background:#fbe9e6; border-color:#eec4bd; margin-left:8px; }
+.navgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(40px,1fr)); gap:7px; }
+.nj{ height:34px; border-radius:9px; border:1px solid var(--line); background:#fbfcfe; color:#4a525b;
+  font-family:"Times New Roman",serif; font-size:13.5px; cursor:pointer; transition:.12s; }
+.nj:hover{ border-color:#b9cbe2; }
+.nj.ok{ background:#e9f7f0; border-color:#bfe3d2; color:#0b5c46; }
+.nj.bad{ background:#fbeae7; border-color:#eec4bd; color:#8f2b22; }
+.nj.sel{ background:#eaf1fb; border-color:#b7cbe6; color:#2a5d9f; }
+.nj.cur{ outline:2px solid var(--accent2); outline-offset:1px; font-weight:700; }
+.card{ background:var(--card); border-radius:16px; box-shadow:var(--shadow); padding:22px 24px 18px;
+  animation:in .22s ease-out; }
+@keyframes in{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+.hidden{ display:none !important; }
+
+.qhead{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.sel{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12.5px; color:#33465c;
+  border:1px solid var(--line); background:#fbfcfe; border-radius:8px; padding:4px 8px; cursor:pointer; }
+.run{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12.5px; color:var(--muted); }
+.chip{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12px; font-weight:700;
+  color:#2c4b6e; background:#e8eff8; border-radius:20px; padding:2px 11px; }
+.muted{ color:var(--muted); font-size:13.5px; font-family:"Microsoft YaHei","SimHei",sans-serif; }
+.spacer{ flex:1; }
+.timer{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:14px; font-weight:700;
+  color:var(--red); background:#fdf1ef; border-radius:8px; padding:2px 10px; }
+.progress{ height:4px; background:var(--line2); border-radius:3px; overflow:hidden; margin-bottom:18px; }
+.progress i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#2a5d9f,#17395c);
+  transition:width .25s ease; }
+
+/* ---------- question ---------- */
+.stem{ font-size:17.5px; line-height:1.95; margin:2px 0 16px; color:var(--ink); }
+.stem p{ margin:0 0 8px; }
+
+.opts{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.opt{
+  display:flex; gap:11px; align-items:flex-start; text-align:left; width:100%;
+  background:#fbfcfe; border:1.4px solid var(--line); border-radius:12px; padding:11px 14px;
+  cursor:pointer; font-size:15.5px; line-height:1.7; color:var(--ink); transition:.15s;
+  font-family:"Times New Roman",SimSun,"宋体",serif;
+}
+.opt:hover{ border-color:#b9cbe2; background:#f6f9fe; transform:translateY(-1px); }
+.opt .k{
+  flex:none; width:24px; height:24px; border-radius:50%; background:#eef2f8; color:#41566e;
+  font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12.5px; font-weight:700;
+  display:flex; align-items:center; justify-content:center; margin-top:2px;
+}
+.opt.sel{ border-color:var(--accent2); background:#f2f7ff; }
+.opt.sel .k{ background:var(--accent2); color:#fff; }
+.opt.ok{ border-color:#2c9a76; background:#f0faf5; }
+.opt.ok .k{ background:var(--ok); color:#fff; }
+.opt.bad{ border-color:#d98b81; background:#fdf3f1; }
+.opt.bad .k{ background:var(--red); color:#fff; }
+.opt[disabled]{ cursor:default; }
+.opt[disabled]:hover{ transform:none; }
+
+/* ---------- feedback / solution ---------- */
+.fb{ margin-top:14px; border-radius:11px; padding:10px 14px; font-family:"Microsoft YaHei","SimHei",sans-serif;
+  font-size:14.5px; font-weight:700; }
+.fb.ok{ background:#effaf4; color:#0b5c46; border-left:4px solid var(--ok); }
+.fb.bad{ background:#fdf2f0; color:#8f2b22; border-left:4px solid var(--red); }
+.sol{ margin-top:10px; background:#f8fafc; border:1px solid var(--line2); border-left:4px solid #b9cbe2;
+  border-radius:11px; padding:12px 15px; font-size:15.3px; line-height:1.9; }
+.sol .lab{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12px; font-weight:700;
+  color:#2a5d9f; letter-spacing:.1em; display:block; margin-bottom:4px; }
+
+.actions{ display:flex; gap:10px; margin-top:20px; align-items:center; }
+.btn{
+  font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:14px; font-weight:700;
+  border:0; border-radius:10px; padding:10px 20px; cursor:pointer;
+  background:var(--accent); color:#fff; transition:.15s;
+}
+.btn:hover{ background:#204a72; }
+.btn:disabled{ background:#c9d3df; cursor:not-allowed; }
+.btn.ghost{ background:#eef2f8; color:#33465c; }
+.btn.ghost:hover{ background:#e3eaf4; }
+.btn.danger{ background:#fdeceb; color:#a8322d; }
+.btn.danger:hover{ background:#fbdcd9; }
+.btn.small{ padding:6px 12px; font-size:12.5px; border-radius:8px; }
+
+/* ---------- report / stats ---------- */
+.big{ display:flex; gap:26px; flex-wrap:wrap; align-items:flex-end; margin:6px 0 18px; }
+.big .num{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:40px; font-weight:800;
+  line-height:1; color:var(--accent); }
+.big .lbl{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12.5px; color:var(--muted); margin-top:6px; }
+.tiles{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.tile{ background:#f8fafc; border:1px solid var(--line2); border-radius:12px; padding:12px 14px; }
+.tile b{ display:block; font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:24px; color:var(--accent); }
+.tile span{ font-family:"Microsoft YaHei","SimHei",sans-serif; font-size:12px; color:var(--muted); }
+.bar{ margin:10px 0; }
+.bar .t{ display:flex; justify-content:space-between; font-family:"Microsoft YaHei","SimHei",sans-serif;
+  font-size:13px; color:var(--ink2); margin-bottom:4px; }
+.bar .track{ height:8px; border-radius:5px; background:var(--line2); overflow:hidden; }
+.bar .track i{ display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#2a5d9f,#4e86c4); }
+.rev{ border-top:1px dashed var(--line); padding:12px 0; display:flex; gap:12px; align-items:flex-start; }
+.rev .st{ flex:none; width:22px; height:22px; border-radius:50%; font-family:"Microsoft YaHei",sans-serif;
+  font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:3px; }
+.rev .st.ok{ background:#e6f6ef; color:#0b5c46; }
+.rev .st.bad{ background:#fdeceb; color:#a8322d; }
+.rev .body{ flex:1; font-size:14.6px; }
+.rev .body .q{ color:var(--ink); }
+.rev .body .a{ font-family:"Microsoft YaHei",sans-serif; font-size:12.8px; color:var(--muted); margin-top:3px; }
+.empty{ text-align:center; color:var(--muted); padding:50px 10px; font-family:"Microsoft YaHei",sans-serif; }
+.foot{ text-align:center; color:#9aa3ad; font-size:12px; padding:0 0 26px;
+  font-family:"Microsoft YaHei","SimHei",sans-serif; letter-spacing:.04em; }
+
+/* ---------- math (same engine as the handout) ---------- */
+.imath{ white-space:nowrap; font-family:"Cambria Math","Times New Roman",Times,serif; font-size:1.04em; }
+.dm{ text-align:center; margin:7px 0 8px; font-family:"Cambria Math","Times New Roman",Times,serif;
+  font-size:1.08em; line-height:1.95; }
+.dm-in{ display:inline-block; }
+.mv{ font-style:italic; }
+.mg,.mn,.mf,.mt,.mc,.mp{ font-style:normal; }
+.mf{ padding:0 .1em; }
+.rel{ margin:0 .3em; }
+.bin{ margin:0 .2em; }
+.mdl.big{ font-size:1.4em; line-height:.9; vertical-align:-.04em; }
+.frac{ display:inline-block; vertical-align:-0.52em; text-align:center; margin:0 .1em;
+  font-size:.94em; line-height:1.18; }
+.frac .fn{ display:block; padding:0 .24em 1.5px; border-bottom:.062em solid currentColor; }
+.frac .fd{ display:block; padding:1.5px .24em 0; }
+.imath .frac{ font-size:.9em; vertical-align:-.4em; }
+.imath .frac .fn{ padding:0 .2em 1px; }
+.imath .frac .fd{ padding:1px .2em 0; }
+.frac .fn .frac,.frac .fd .frac{ vertical-align:-.18em; font-size:.9em; }
+.sqrt{ display:inline-block; white-space:nowrap; }
+.sqrt .rs{ font-size:1.02em; line-height:1; }
+.sqrt .rb{ display:inline-block; position:relative; padding:.1em .16em 0 .2em; }
+.sqrt .rb::before{ content:""; position:absolute; left:0; right:0; top:.05em; height:.06em;
+  background:currentColor; }
+.sqrt .ridx{ font-size:.58em; vertical-align:1.02em; margin-right:-.42em; position:relative; z-index:2; }
+sup.msup{ font-size:.68em; vertical-align:.62em; line-height:0; margin-left:.03em; }
+sub.msub{ font-size:.68em; vertical-align:-.25em; line-height:0; margin-left:.03em; }
+.sc{ display:inline-grid; grid-auto-flow:row; font-size:.66em; line-height:1.12;
+  vertical-align:middle; margin-left:.06em; text-align:left; }
+.oplim{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+  margin:0 .12em; line-height:1.05; }
+.lolim{ font-size:.62em; white-space:nowrap; }
+.lolim.top{ margin-bottom:-.02em; }
+.lolim.bot{ margin-top:-.02em; }
+.bigop{ font-size:1.5em; line-height:.95; font-family:"Cambria Math","Times New Roman",serif; }
+.oplim-in sub,.oplim-in sup{ font-size:.64em; }
+
+/* ---------- responsive ---------- */
+@media (max-width:720px){
+  .topbar{ padding:12px 14px 0; }
+  .brand{ font-size:16px; }
+  .brand span{ display:none; }
+  .tabs button{ padding:8px 11px; font-size:13px; }
+  .wrap{ padding:14px 10px 30px; }
+  .card{ padding:16px 14px 12px; border-radius:13px; }
+  .stem{ font-size:16px; }
+  .opts{ grid-template-columns:1fr; }
+  .tiles{ grid-template-columns:repeat(2,1fr); }
+  .big .num{ font-size:32px; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="row">
+    <div class="brand">极限刷题<span>高等数学 · 上册 · 极限理论</span></div>
+    <div class="spacer"></div>
+    <div class="muted" style="color:#8fa6bf">60 题 · 4 章</div>
+  </div>
+  <nav class="tabs">
+    <button data-mode="practice" class="on">练习</button>
+    <button data-mode="exam">模拟考</button>
+    <button data-mode="wrong">错题本</button>
+    <button data-mode="stats">统计</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="quizView" class="card">
+    <div class="qhead">
+      <span class="chip" id="qtag">—</span>
+      <span class="muted" id="qidx"></span>
+      <span class="spacer"></span>
+      <select id="filter" class="sel">
+        <option value="">全部章节</option>
+        <option value="数列极限">数列极限</option>
+        <option value="无穷级数">无穷级数</option>
+        <option value="函数极限">函数极限</option>
+        <option value="连续函数">连续函数</option>
+      </select>
+      <label class="muted" style="display:flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="shuffle"> 随机
+      </label>
+      <span class="timer hidden" id="timer">30:00</span>
+    </div>
+    <div class="progress"><i id="pbar"></i></div>
+    <div class="stem" id="stem"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <div class="sol hidden" id="sol"></div>
+    <div class="actions">
+      <button class="btn ghost" id="prev">上一题</button>
+      <button class="btn" id="next">下一题</button>
+      <button class="btn hidden" id="submit">交卷</button>
+      <span class="spacer"></span>
+      <span class="muted" id="hint" style="font-size:12.5px">快捷键：1–4 选择 · ←/→ 翻页</span>
+    </div>
+  </section>
+
+  <section id="navView" class="card navcard hidden">
+    <div class="navhead">
+      <span class="muted">题目导航</span>
+      <span class="legend"><i class="ok"></i>答对<i class="bad"></i>答错<i></i>未做</span>
+    </div>
+    <div class="navgrid" id="navgrid"></div>
+  </section>
+
+  <section id="statsView" class="card hidden"></section>
+  <section id="reportView" class="card hidden"></section>
+</main>
+
+<footer class="foot">离线可用 · 记录保存在本机浏览器</footer>
+
+<script>
+window.DATA = [{"tag": "数列极限", "diff": 1, "stem": "用 ε-<span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 定义证明 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><i class=\"mv\">a<\/i><\/span> 时，关于 <span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 的说法正确的是：", "opts": ["<span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 可以依赖于 <span class=\"imath\"><i class=\"mv\">ε<\/i><\/span>，一般随 <span class=\"imath\"><i class=\"mv\">ε<\/i><\/span> 减小而增大", "<span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 必须是最小的正整数", "<span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 与 <span class=\"imath\"><i class=\"mv\">ε<\/i><\/span> 无关，取定后不再改变", "<span class=\"imath\"><i class=\"mv\">N<\/i><\/span> 只能取 <span class=\"imath\"><span class=\"mn\">1<\/span><\/span>"], "ans": 0, "sol": "定义只要求“存在正整数 <span class=\"imath\"><i class=\"mv\">N<\/i><\/span>”，它可以依赖 <span class=\"imath\"><i class=\"mv\">ε<\/i><\/span>，也不要求最小。"}, {"tag": "数列极限", "diff": 1, "stem": "用定义证明 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span> 时，<span class=\"imath\"><span class=\"mdl big\">|<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"mdl big\">|<\/span><\/span> 等于：", "opts": ["<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">5<\/span><\/span><span class=\"fd\"><span class=\"mn\">4<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">5<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><\/span><\/span><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mdl big\">|<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">3<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"mdl big\">|<\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mdl\">|<\/span><span class=\"mn\">2<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><span class=\"bin\">−<\/span><span class=\"mn\">3<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><span class=\"mdl\">|<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">5<\/span><\/span><span class=\"fd\"><span class=\"mn\">4<\/span><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\"><<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">5<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><\/span><\/span><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "若数列 <span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 收敛，则下列结论<b>错误<\/b>的是：", "opts": ["<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 有界", "任一子列收敛于同一极限", "<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 单调", "奇数项子列与偶数项子列极限相同"], "ans": 2, "sol": "收敛只能推出有界、子列同极限，推不出单调（如 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mdl\">(<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span>）。"}, {"tag": "数列极限", "diff": 1, "stem": "关于 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"mdl\">(<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span> 的敛散性，正确的判断是：", "opts": ["奇数项子列趋于 <span class=\"imath\"><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span>、偶数项子列趋于 <span class=\"imath\"><span class=\"mn\">1<\/span><\/span>，故发散", "极限为 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "有界故收敛", "由夹逼定理得极限为 <span class=\"imath\"><span class=\"mn\">1<\/span><\/span>"], "ans": 0, "sol": "子列 <span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sub><span class=\"mc\">}<\/span><span class=\"rel\">→<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span>，<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><\/sub><span class=\"mc\">}<\/span><span class=\"rel\">→<\/span><span class=\"mn\">1<\/span><\/span>，两子列极限不同，故发散。"}, {"tag": "数列极限", "diff": 1, "stem": "拉链定理：<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 收敛的充要条件是：", "opts": ["<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sub><span class=\"mc\">}<\/span><\/span> 与 <span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 都收敛", "<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sub><span class=\"mc\">}<\/span><\/span> 与 <span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 都收敛且极限相同", "<span class=\"imath\"><span class=\"mc\">{<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">k<\/i><\/sub><span class=\"mc\">}<\/span><\/span> 收敛", "存在某个子列收敛"], "ans": 1, "sol": "奇数项、偶数项两个子列都收敛且极限相等，才能“拉上拉链”。"}, {"tag": "数列极限", "diff": 1, "stem": "关于单调有界原理的作用，正确的是：", "opts": ["给出极限的具体数值", "只保证极限存在，不给数值", "用来证明数列有界", "用来证明数列单调"], "ans": 1, "sol": "它只判定存在性；求值要再对递推式取极限解方程。"}, {"tag": "数列极限", "diff": 2, "stem": "设 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">1<\/span><\/sub><span class=\"rel\">=<\/span><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>，<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/sub><span class=\"rel\">=<\/span><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><span class=\"mn\">2<\/span><span class=\"bin\">+<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span><\/span><\/span>，则 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">2<\/span><\/span>", "<span class=\"imath\"><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "不存在"], "ans": 1, "sol": "单调增加且有上界 <span class=\"imath\"><span class=\"mn\">2<\/span><\/span>，设极限为 <span class=\"imath\"><i class=\"mv\">a<\/i><\/span>，得 <span class=\"imath\"><i class=\"mv\">a<\/i><span class=\"rel\">=<\/span><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><span class=\"mn\">2<\/span><span class=\"bin\">+<\/span><i class=\"mv\">a<\/i><\/span><\/span><\/span>，即 <span class=\"imath\"><i class=\"mv\">a<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">−<\/span><i class=\"mv\">a<\/i><span class=\"bin\">−<\/span><span class=\"mn\">2<\/span><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span>，取 <span class=\"imath\"><i class=\"mv\">a<\/i><span class=\"rel\">=<\/span><span class=\"mn\">2<\/span><\/span>。"}, {"tag": "数列极限", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><span class=\"mdl big\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mn\">2<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"bin\">+<\/span><span class=\"mn\">3<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"mdl big\">)<\/span><sup class=\"msup\"><span class=\"mn\">1<\/span><span class=\"mc\">/<\/span><i class=\"mv\">n<\/i><\/sup><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">3<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">e<\/i><\/span>", "<span class=\"imath\"><span class=\"mn\">6<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mn\">3<\/span><span class=\"rel\">≤<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mn\">2<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"bin\">+<\/span><span class=\"mn\">3<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"mdl\">)<\/span><sup class=\"msup\"><span class=\"mn\">1<\/span><span class=\"mc\">/<\/span><i class=\"mv\">n<\/i><\/sup><span class=\"rel\">≤<\/span><span class=\"mn\">3<\/span><sup class=\"msup\"><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><span class=\"mc\">/<\/span><i class=\"mv\">n<\/i><\/sup><\/span>，两端都趋于 <span class=\"imath\"><span class=\"mn\">3<\/span><\/span>，由夹逼定理得 <span class=\"imath\"><span class=\"mn\">3<\/span><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "柯西收敛准则最重要的优点是：", "opts": ["能直接算出极限值", "不需要预先知道极限值即可判定收敛", "只适用于单调数列", "只能用来判定发散"], "ans": 1, "sol": "柯西准则不涉及极限 <span class=\"imath\"><i class=\"mv\">a<\/i><\/span>，因此在“极限未知”时特别有用。"}, {"tag": "数列极限", "diff": 2, "stem": "用柯西准则证明 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"bin\">+<\/span><span class=\"mc\">⋯<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span> 发散，关键一步是：", "opts": ["取 <span class=\"imath\"><i class=\"mv\">ε<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>，<span class=\"imath\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><i class=\"mv\">N<\/i><\/span>，<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><i class=\"mv\">N<\/i><\/span>，得 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">N<\/i><\/sub><span class=\"bin\">−<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">N<\/i><\/sub><span class=\"rel\">≥<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "取 <span class=\"imath\"><i class=\"mv\">ε<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>、<span class=\"imath\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>", "取 <span class=\"imath\"><i class=\"mv\">ε<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span>", "取 <span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">N<\/i><\/sub><span class=\"bin\">−<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">N<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">N<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"bin\">+<\/span><span class=\"mc\">⋯<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">N<\/i><\/span><\/span><span class=\"rel\">≥<\/span><i class=\"mv\">N<\/i><span class=\"bin\">·<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">N<\/i><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "若 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><i class=\"mv\">a<\/i><\/span>，则 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><i class=\"mv\">a<\/i><\/span>", "<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "不存在", "<span class=\"imath\"><span class=\"mn\">3<\/span><i class=\"mv\">a<\/i><\/span>"], "ans": 0, "sol": "任何子列的极限都等于原极限 <span class=\"imath\"><i class=\"mv\">a<\/i><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><span class=\"mdl big\">(<\/span><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><i class=\"mv\">n<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">+<\/span><i class=\"mv\">n<\/i><\/span><\/span><span class=\"bin\">−<\/span><i class=\"mv\">n<\/i><span class=\"mdl big\">)<\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span>"], "ans": 0, "sol": "有理化：<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><i class=\"mv\">n<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">+<\/span><i class=\"mv\">n<\/i><\/span><\/span><span class=\"bin\">+<\/span><i class=\"mv\">n<\/i><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span><\/span><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"rel\">→<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "下列数列中<b>一定收敛<\/b>的是：", "opts": ["单调增加数列", "有界数列", "单调增加且有上界的数列", "奇数项子列收敛的数列"], "ans": 2, "sol": "单调有界原理；有界或只有部分子列收敛都不能保证整体收敛。"}, {"tag": "数列极限", "diff": 1, "stem": "若 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span>，则 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "不存在", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "不能确定"], "ans": 0, "sol": "子列极限等于原极限，仍为 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>。"}, {"tag": "数列极限", "diff": 1, "stem": "若 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><i class=\"mv\">a<\/i><span class=\"rel\">><\/span><span class=\"mn\">0<\/span><\/span>，则存在 <span class=\"imath\"><i class=\"mv\">N<\/i><\/span>，当 <span class=\"imath\"><i class=\"mv\">n<\/i><span class=\"rel\">><\/span><i class=\"mv\">N<\/i><\/span> 时：", "opts": ["<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">><\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">a<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">><\/span><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">><\/span><i class=\"mv\">a<\/i><\/span>", "<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\"><<\/span><i class=\"mv\">a<\/i><\/span>", "<span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span>"], "ans": 0, "sol": "保号性：把 <span class=\"imath\"><i class=\"mv\">ε<\/i><\/span> 取为 <span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">a<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>，则 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">><\/span><i class=\"mv\">a<\/i><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">a<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">a<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">><\/span><span class=\"mn\">0<\/span><\/span>。"}, {"tag": "无穷级数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">p<\/i><\/span>-级数 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><sup class=\"msup\"><i class=\"mv\">p<\/i><\/sup><\/span><\/span><\/span> 收敛的充要条件是：", "opts": ["<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">><\/span><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">><\/span><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">≥<\/span><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\"><<\/span><span class=\"mn\">1<\/span><\/span>"], "ans": 1, "sol": "<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">><\/span><span class=\"mn\">1<\/span><\/span> 收敛，<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">≤<\/span><span class=\"mn\">1<\/span><\/span> 发散；<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span> 就是调和级数。"}, {"tag": "无穷级数", "diff": 1, "stem": "调和级数 <span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span>：", "opts": ["收敛", "发散", "条件收敛", "绝对收敛"], "ans": 1, "sol": "它是 <span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span> 的 <span class=\"imath\"><i class=\"mv\">p<\/i><\/span>-级数，发散（部分和按 <span class=\"imath\"><span class=\"mf\">ln<\/span><i class=\"mv\">n<\/i><\/span> 增长）。"}, {"tag": "无穷级数", "diff": 1, "stem": "当 <span class=\"imath\"><span class=\"mdl\">|<\/span><i class=\"mv\">q<\/i><span class=\"mdl\">|<\/span><span class=\"rel\"><<\/span><span class=\"mn\">1<\/span><\/span> 时，<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><i class=\"mv\">q<\/i><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">q<\/i><\/span><span class=\"fd\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><i class=\"mv\">q<\/i><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><i class=\"mv\">q<\/i><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">q<\/i><\/span><\/span><\/span>", "发散"], "ans": 0, "sol": "首项为 <span class=\"imath\"><i class=\"mv\">q<\/i><\/span>、公比为 <span class=\"imath\"><i class=\"mv\">q<\/i><\/span> 的几何级数，和为 <span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">q<\/i><\/span><span class=\"fd\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><i class=\"mv\">q<\/i><\/span><\/span><\/span>。"}, {"tag": "无穷级数", "diff": 1, "stem": "级数 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span> 收敛的必要条件是：", "opts": ["<span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">→<\/span><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><span class=\"mdl\">|<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mdl\">|<\/span><\/span> 收敛", "<span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span> 单调且趋于 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>"], "ans": 0, "sol": "不满足 <span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span> 必发散；但 <span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span> 并不充分（调和级数）。"}, {"tag": "无穷级数", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><\/span> 的敛散性：", "opts": ["收敛", "发散（通项趋于 <span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">≠<\/span><span class=\"mn\">0<\/span><\/span>）", "条件收敛", "不能判定"], "ans": 1, "sol": "通项不趋于 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>，由收敛的必要条件知发散。"}, {"tag": "无穷级数", "diff": 1, "stem": "正项级数 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mp\">,<\/span><span class=\"bigop-sym\">∑<\/span><i class=\"mv\">v<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span> 满足 <span class=\"imath\"><span class=\"mf\">lim<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span><span class=\"fd\"><i class=\"mv\">v<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span><\/span><span class=\"rel\">=<\/span><i class=\"mv\">l<\/i><span class=\"rel\">∈<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mp\">,<\/span><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><span class=\"mdl\">)<\/span><\/span>，则：", "opts": ["两级数同时收敛或同时发散", "都收敛", "都发散", "无法判断"], "ans": 0, "sol": "比较判别法的极限形式。注意 <span class=\"imath\"><i class=\"mv\">l<\/i><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span> 与 <span class=\"imath\"><i class=\"mv\">l<\/i><span class=\"rel\">=<\/span><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span> 时结论是单向的。"}, {"tag": "无穷级数", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><\/span><\/span> 的敛散性：", "opts": ["收敛", "发散", "条件收敛", "与 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><\/span><\/span><\/span> 同敛散"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><\/span><span class=\"rel\">∼<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><\/span><\/span>，与收敛的 <span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><span class=\"mn\">2<\/span><\/span> 级数比较。"}, {"tag": "无穷级数", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"mdl big\">(<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"mdl big\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><\/span>：", "opts": ["收敛（根值 <span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">3<\/span><\/span><\/span><\/span>）", "发散", "条件收敛", "比值法 <span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>，不能判定"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"sqrt\"><span class=\"ridx\"><i class=\"mv\">n<\/i><\/span><span class=\"rs\">√<\/span><span class=\"rb\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><span class=\"mn\">3<\/span><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"rel\">→<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">3<\/span><\/span><\/span><span class=\"rel\"><<\/span><span class=\"mn\">1<\/span><\/span>，由根值判别法收敛。"}, {"tag": "无穷级数", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><span class=\"mc\">!<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><\/span><\/span><\/span>：", "opts": ["收敛", "发散", "条件收敛", "比值 <span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>，失效"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/sub><\/span><span class=\"fd\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span><\/span><span class=\"rel\">=<\/span><span class=\"mdl big\">(<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"mdl big\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"rel\">→<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">e<\/i><\/span><\/span><span class=\"rel\"><<\/span><span class=\"mn\">1<\/span><\/span>，收敛。"}, {"tag": "无穷级数", "diff": 1, "stem": "比值判别法得到 <span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span> 时，应当：", "opts": ["判定收敛", "判定发散", "换方法（如与 <span class=\"imath\"><i class=\"mv\">p<\/i><\/span>-级数比较）", "判定条件收敛"], "ans": 2, "sol": "<span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span> 时判别法失效；<span class=\"imath\"><i class=\"mv\">p<\/i><\/span>-级数不论 <span class=\"imath\"><i class=\"mv\">p<\/i><\/span> 为何都有 <span class=\"imath\"><i class=\"mv\">ρ<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>。"}, {"tag": "无穷级数", "diff": 2, "stem": "交错级数 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><span class=\"mdl\">(<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sup><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span> 只满足 <span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span>、不保证单调，则：", "opts": ["一定收敛", "一定发散", "不能断定，可能收敛也可能发散", "必条件收敛"], "ans": 2, "sol": "莱布尼茨判别法需要“单调不增 + 趋于 0”，缺条件时不能下结论。"}, {"tag": "无穷级数", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mdl\">(<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sup><\/span><span class=\"fd\"><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><i class=\"mv\">n<\/i><\/span><\/span><\/span><\/span><\/span> 是：", "opts": ["绝对收敛", "条件收敛", "发散", "无法判断"], "ans": 1, "sol": "<span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"sqrt\"><span class=\"rs\">√<\/span><span class=\"rb\"><i class=\"mv\">n<\/i><\/span><\/span><\/span><\/span><\/span> 发散（<span class=\"imath\"><i class=\"mv\">p<\/i><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>），但原级数由莱布尼茨判别法收敛，故条件收敛。"}, {"tag": "无穷级数", "diff": 1, "stem": "若 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><span class=\"mdl\">|<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"mdl\">|<\/span><\/span> 收敛，则 <span class=\"imath\"><span class=\"bigop-sym\">∑<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><\/span>：", "opts": ["收敛", "发散", "一定条件收敛", "不一定收敛"], "ans": 0, "sol": "绝对收敛必收敛；反之不真。"}, {"tag": "无穷级数", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"bigop\">∑<\/span><sub class=\"lop\"><i class=\"mv\">n<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/sub><sup class=\"lop\"><span class=\"mc\">∞<\/span><\/sup><\/span><span class=\"mdl\">(<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">n<\/i><\/sup><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">n<\/i><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><\/span><\/span> 的敛散性：", "opts": ["收敛", "发散（通项不趋于 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>）", "条件收敛", "绝对收敛"], "ans": 1, "sol": "通项绝对值趋于 <span class=\"imath\"><span class=\"mn\">1<\/span><span class=\"rel\">≠<\/span><span class=\"mn\">0<\/span><\/span>，级数发散。"}, {"tag": "无穷级数", "diff": 1, "stem": "去掉或改变级数的有限项，下列说法正确的是：", "opts": ["敛散性不变", "和也不变", "一定变为发散", "一定变为收敛"], "ans": 0, "sol": "有限项不影响敛散性，但会改变收敛时的和。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">ε<\/i><\/span>-<span class=\"imath\"><i class=\"mv\">δ<\/i><\/span> 定义中，<span class=\"imath\"><i class=\"mv\">δ<\/i><\/span> 的作用是控制：", "opts": ["<span class=\"imath\"><i class=\"mv\">x<\/i><\/span> 与 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 的距离", "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><\/span> 与 <span class=\"imath\"><i class=\"mv\">A<\/i><\/span> 的距离", "<span class=\"imath\"><i class=\"mv\">ε<\/i><\/span> 的大小", "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"mdl\">)<\/span><\/span> 的值"], "ans": 0, "sol": "<span class=\"imath\"><i class=\"mv\">δ<\/i><\/span> 控制自变量的靠近程度，<span class=\"imath\"><i class=\"mv\">ε<\/i><\/span> 控制函数值的误差。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/sub><\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><\/span> 是否存在，与 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"mdl\">)<\/span><\/span>：", "opts": ["无关", "必须相等", "必须有定义", "必须连续"], "ans": 0, "sol": "定义用去心邻域，<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"mdl\">)<\/span><\/span> 有无定义、取什么值都不影响极限。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "不存在", "<span class=\"imath\"><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span>"], "ans": 2, "sol": "取 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">n<\/i><i class=\"mv\">π<\/i><\/span><\/span><\/span> 与 <span class=\"imath\"><i class=\"mv\">y<\/i><sub class=\"msub\"><i class=\"mv\">n<\/i><\/sub><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><i class=\"mv\">n<\/i><i class=\"mv\">π<\/i><span class=\"bin\">+<\/span><i class=\"mv\">π<\/i><span class=\"mc\">/<\/span><span class=\"mn\">2<\/span><\/span><\/span><\/span>，两数列给出 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span> 与 <span class=\"imath\"><span class=\"mn\">1<\/span><\/span>，由海涅定理知不存在。"}, {"tag": "函数极限", "diff": 1, "stem": "证明 <span class=\"imath\"><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><\/span> 在 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span> 处极限不存在，最合适的方法是：", "opts": ["找两个趋于 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span> 的数列，使函数值极限不同", "用夹逼定理", "用单调有界原理", "用两个重要极限"], "ans": 0, "sol": "海涅定理：函数极限存在则一切数列像的极限相同；反之可用来证不存在。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><i class=\"mv\">x<\/i><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "不存在", "<span class=\"imath\"><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span>"], "ans": 0, "sol": "无穷小 × 有界 = 无穷小。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span>", "不存在"], "ans": 0, "sol": "第一个重要极限，注意 <span class=\"imath\"><i class=\"mv\">x<\/i><\/span> 必须用弧度。"}, {"tag": "函数极限", "diff": 1, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"bin\">+<\/span><span class=\"mc\">∞<\/span><\/span>", "不存在"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mdl big\">|<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"mdl big\">|<\/span><span class=\"rel\">≤<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mdl\">|<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">|<\/span><\/span><\/span><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span>。<span class=\"imath\"><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><i class=\"mv\">x<\/i><\/span> 只在 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span> 时成立。"}, {"tag": "函数极限", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mn\">3<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><sup class=\"msup\"><span class=\"mn\">2<\/span><span class=\"mc\">/<\/span><i class=\"mv\">x<\/i><\/sup><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">6<\/span><\/sup><\/span>", "<span class=\"imath\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">3<\/span><\/sup><\/span>", "<span class=\"imath\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span>", "<span class=\"imath\"><span class=\"mn\">6<\/span><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mdl big\">[<\/span><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mn\">3<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><sup class=\"msup\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">3<\/span><i class=\"mv\">x<\/i><\/span><\/span><\/sup><span class=\"mdl big\">]<\/span><sup class=\"msup\"><span class=\"mn\">6<\/span><\/sup><span class=\"rel\">→<\/span><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">6<\/span><\/sup><\/span>。"}, {"tag": "函数极限", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/sub><\/span><span class=\"mdl big\">(<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><\/span><span class=\"mdl big\">)<\/span><sup class=\"msup\"><i class=\"mv\">x<\/i><\/sup><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span>", "<span class=\"imath\"><i class=\"mv\">e<\/i><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"bin\">−<\/span><span class=\"mn\">2<\/span><\/sup><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">x<\/i><\/sup><\/span><span class=\"fd\"><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><span class=\"mdl\">)<\/span><sup class=\"msup\"><i class=\"mv\">x<\/i><\/sup><\/span><\/span><span class=\"rel\">→<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">e<\/i><\/span><span class=\"fd\"><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/sup><\/span><\/span><span class=\"rel\">=<\/span><i class=\"mv\">e<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span>。"}, {"tag": "函数极限", "diff": 2, "stem": "复合函数极限定理中，若 <span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处<b>不连续<\/b>，还需附加条件：", "opts": ["在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 的去心邻域内 <span class=\"imath\"><i class=\"mv\">g<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">≠<\/span><i class=\"mv\">u<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span>", "<span class=\"imath\"><i class=\"mv\">g<\/i><\/span> 单调", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 有界", "<span class=\"imath\"><i class=\"mv\">g<\/i><\/span> 连续"], "ans": 0, "sol": "否则 <span class=\"imath\"><i class=\"mv\">g<\/i><\/span> 可能在去心邻域内取到 <span class=\"imath\"><i class=\"mv\">u<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span>，把 <span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 的“洞”代进去。"}, {"tag": "函数极限", "diff": 1, "stem": "当 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span> 时，<span class=\"imath\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><\/span> 与 <span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span> 的关系是：", "opts": ["等价无穷小", "前者是后者的高阶无穷小", "前者是后者的低阶无穷小", "同阶但不等价"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mf\">lim<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"mc\">/<\/span><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>，故 <span class=\"imath\"><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。"}, {"tag": "函数极限", "diff": 2, "stem": "当 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/span> 时，正确的是：", "opts": ["<span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">3<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><i class=\"mv\">x<\/i><\/span>", "<span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>"], "ans": 1, "sol": "<span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"bin\">−<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">∼<\/span><i class=\"mv\">x<\/i><span class=\"bin\">·<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">3<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。不能分别把两项都换成 <span class=\"imath\"><i class=\"mv\">x<\/i><\/span>。"}, {"tag": "函数极限", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">3<\/span><\/sup><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">6<\/span><\/span><\/span><\/span>"], "ans": 0, "sol": "由 <span class=\"imath\"><span class=\"mf\">tan<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><span class=\"rel\">∼<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">3<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span> 得极限为 <span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。"}, {"tag": "函数极限", "diff": 2, "stem": "曲线 <span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><\/span><\/span> 的斜渐近线是：", "opts": ["<span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span>", "<span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><\/span>", "<span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><span class=\"mn\">2<\/span><i class=\"mv\">x<\/i><\/span>", "没有斜渐近线"], "ans": 0, "sol": "<span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">2<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><\/span><\/span>，故 <span class=\"imath\"><i class=\"mv\">a<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>，<span class=\"imath\"><i class=\"mv\">b<\/i><span class=\"rel\">=<\/span><span class=\"mf\">lim<\/span><span class=\"mdl\">(<\/span><i class=\"mv\">y<\/i><span class=\"bin\">−<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>，即 <span class=\"imath\"><i class=\"mv\">y<\/i><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mn\">1<\/span><\/span>；另有铅直渐近线 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span>。"}, {"tag": "函数极限", "diff": 1, "stem": "关于“无穷大”与“无界”，正确的是：", "opts": ["两者等价", "无穷大必无界，但无界不一定是无穷大", "无界必是无穷大", "两者没有关系"], "ans": 1, "sol": "反例：<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"mf\">sin<\/span><i class=\"mv\">x<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mc\">∞<\/span><\/span> 时无界，但不是无穷大（有子列趋于 <span class=\"imath\"><span class=\"mn\">0<\/span><\/span>）。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处连续的等价说法是：", "opts": ["<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/sub><\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><span class=\"mdl\">)<\/span><\/span>", "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/sub><\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><\/span> 存在", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 附近有界", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 附近单调"], "ans": 0, "sol": "连续要求极限存在<b>且等于<\/b>函数值。"}, {"tag": "连续函数", "diff": 1, "stem": "左右极限都存在且相等，但不等于该点函数值，属于：", "opts": ["可去间断点", "跳跃间断点", "无穷间断点", "振荡间断点"], "ans": 0, "sol": "补上函数值即可连续，故为可去间断点。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mdl\">|<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">|<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span> 处是：", "opts": ["可去间断点", "跳跃间断点", "无穷间断点", "振荡间断点"], "ans": 1, "sol": "左极限 <span class=\"imath\"><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span>、右极限 <span class=\"imath\"><span class=\"mn\">1<\/span><\/span>，都存在但不相等。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span> 处是：", "opts": ["可去间断点", "跳跃间断点", "无穷间断点", "振荡间断点"], "ans": 2, "sol": "单侧极限为 <span class=\"imath\"><span class=\"mc\">∞<\/span><\/span>，属于第二类中的无穷间断点。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"mf\">sin<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><\/span><\/span><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">0<\/span><\/span> 处是：", "opts": ["可去间断点", "跳跃间断点", "无穷间断点", "振荡间断点"], "ans": 3, "sol": "函数值在 <span class=\"imath\"><span class=\"mdl\">[<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mp\">,<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">]<\/span><\/span> 中反复振荡，极限不存在。"}, {"tag": "连续函数", "diff": 2, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><span class=\"bin\">−<\/span><span class=\"mn\">3<\/span><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mn\">2<\/span><\/span><\/span><\/span> 的间断点是：", "opts": ["<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><\/span> 可去，<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">2<\/span><\/span> 无穷", "<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><span class=\"mp\">,<\/span><span class=\"mn\">2<\/span><\/span> 都是可去", "<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mn\">1<\/span><span class=\"mp\">,<\/span><span class=\"mn\">2<\/span><\/span> 都是无穷", "无间断点"], "ans": 0, "sol": "<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">1<\/span><\/span> 时极限为 <span class=\"imath\"><span class=\"bin\">−<\/span><span class=\"mn\">2<\/span><\/span>（可去）；<span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">2<\/span><\/span> 时极限为 <span class=\"imath\"><span class=\"mc\">∞<\/span><\/span>（无穷）。"}, {"tag": "连续函数", "diff": 1, "stem": "初等函数在其（　）内连续：", "opts": ["定义域", "定义区间", "整个实数轴", "任意开区间"], "ans": 1, "sol": "定义域可能是离散点集，只能说在“定义区间”内连续。"}, {"tag": "连续函数", "diff": 1, "stem": "闭区间上连续函数的性质<b>不包括<\/b>：", "opts": ["有界性", "取到最大值与最小值", "处处可导", "能取到介于最值之间的任何值"], "ans": 2, "sol": "连续不蕴含可导。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><span class=\"mdl\">[<\/span><i class=\"mv\">a<\/i><span class=\"mp\">,<\/span><i class=\"mv\">b<\/i><span class=\"mdl\">]<\/span><\/span> 上连续且 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">a<\/i><span class=\"mdl\">)<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">b<\/i><span class=\"mdl\">)<\/span><span class=\"rel\"><<\/span><span class=\"mn\">0<\/span><\/span>，则：", "opts": ["至少存在一个零点", "恰有一个零点", "没有零点", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 单调"], "ans": 0, "sol": "零点定理只保证存在，唯一性需要额外条件（如单调）。"}, {"tag": "连续函数", "diff": 2, "stem": "证明 <span class=\"imath\"><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><\/span> 在 <span class=\"imath\"><span class=\"mdl big\">(<\/span><span class=\"mn\">0<\/span><span class=\"mp\">,<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">π<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"mdl big\">)<\/span><\/span> 内有根，依据是：", "opts": ["零点定理：<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"rel\"><<\/span><span class=\"mn\">0<\/span><\/span>，<span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"sp\" style=\"margin-left:-0.17em;display:inline-block;width:0\"><\/span><span class=\"mdl big\">(<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">π<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"mdl big\">)<\/span><span class=\"rel\">=<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">π<\/i><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><span class=\"rel\">><\/span><span class=\"mn\">0<\/span><\/span>", "单调有界原理", "介值定理用于 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><span class=\"bin\">+<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><\/span>", "夹逼定理"], "ans": 0, "sol": "令 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><\/span>，端点异号，由零点定理得证。"}, {"tag": "连续函数", "diff": 2, "stem": "若 <span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><span class=\"mdl\">[<\/span><span class=\"mn\">0<\/span><span class=\"mp\">,<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">]<\/span><\/span> 上连续且 <span class=\"imath\"><span class=\"mn\">0<\/span><span class=\"rel\">≤<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">≤<\/span><span class=\"mn\">1<\/span><\/span>，则存在 <span class=\"imath\"><i class=\"mv\">c<\/i><\/span> 使 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">c<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">c<\/i><\/span>，做法是：", "opts": ["对 <span class=\"imath\"><i class=\"mv\">g<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"bin\">−<\/span><i class=\"mv\">x<\/i><\/span> 用零点定理", "对 <span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 用最值定理", "用夹逼定理", "用单调有界原理"], "ans": 0, "sol": "<span class=\"imath\"><i class=\"mv\">g<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mdl\">)<\/span><span class=\"rel\">≥<\/span><span class=\"mn\">0<\/span><\/span>，<span class=\"imath\"><i class=\"mv\">g<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"rel\">≤<\/span><span class=\"mn\">0<\/span><\/span>，由零点定理即得不动点。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mp\">,<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><\/span> 上连续，能否断定它有最大值？", "opts": ["能", "不能，开区间不满足最值定理的条件", "只要单调就能", "只要有界就能"], "ans": 1, "sol": "最值定理要求<b>闭区间<\/b>；如 <span class=\"imath\"><i class=\"mv\">f<\/i><span class=\"mdl\">(<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><span class=\"rel\">=<\/span><i class=\"mv\">x<\/i><\/span> 在 <span class=\"imath\"><span class=\"mdl\">(<\/span><span class=\"mn\">0<\/span><span class=\"mp\">,<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><\/span> 上无最值。"}, {"tag": "连续函数", "diff": 1, "stem": "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处连续 <span class=\"imath\"><span class=\"rel\">⟺<\/span><\/span>", "opts": ["<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处既左连续又右连续", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处有极限", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 处有定义", "<span class=\"imath\"><i class=\"mv\">f<\/i><\/span> 在 <span class=\"imath\"><i class=\"mv\">x<\/i><sub class=\"msub\"><span class=\"mn\">0<\/span><\/sub><\/span> 附近有界"], "ans": 0, "sol": "左右连续合起来才是连续。"}, {"tag": "连续函数", "diff": 2, "stem": "<span class=\"imath\"><span class=\"oplim-in\"><span class=\"mf\">lim<\/span><sub class=\"lop\"><i class=\"mv\">x<\/i><span class=\"rel\">→<\/span><span class=\"mn\">0<\/span><\/sub><\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mf\">ln<\/span><span class=\"mdl\">(<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"mdl\">)<\/span><\/span><span class=\"fd\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><\/span><span class=\"rel\">=<\/span><\/span>", "opts": ["<span class=\"imath\"><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"frac\"><span class=\"fn\"><span class=\"mn\">1<\/span><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>", "<span class=\"imath\"><span class=\"mn\">0<\/span><\/span>", "<span class=\"imath\"><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><\/span>"], "ans": 0, "sol": "<span class=\"imath\"><span class=\"mf\">ln<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"rel\">=<\/span><span class=\"mf\">ln<\/span><span class=\"mdl\">[<\/span><span class=\"mn\">1<\/span><span class=\"bin\">+<\/span><span class=\"mdl\">(<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"mdl\">)<\/span><span class=\"mdl\">]<\/span><span class=\"rel\">∼<\/span><span class=\"mf\">cos<\/span><i class=\"mv\">x<\/i><span class=\"bin\">−<\/span><span class=\"mn\">1<\/span><span class=\"rel\">∼<\/span><span class=\"bin\">−<\/span><span class=\"frac\"><span class=\"fn\"><i class=\"mv\">x<\/i><sup class=\"msup\"><span class=\"mn\">2<\/span><\/sup><\/span><span class=\"fd\"><span class=\"mn\">2<\/span><\/span><\/span><\/span>。"}, {"tag": "连续函数", "diff": 1, "stem": "判断分段函数在分界点是否连续，应当：", "opts": ["比较左右极限与函数值", "只看左极限", "只看是否给出函数值", "只看右极限"], "ans": 0, "sol": "连续 <span class=\"imath\"><span class=\"rel\">⟺<\/span><\/span> 左、右极限都存在且都等于函数值。"}];
+</script>
+<script>
+/* 极限刷题 · app logic (vanilla, offline) */
+(function () {
+  const KEY = 'gsu-limit-quiz-v1';
+  const DATA = window.DATA || [];
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const TAGS = ['数列极限', '无穷级数', '函数极限', '连续函数'];
+
+  let store = load();
+  let mode = 'practice';
+  let view = 'quiz';
+  let list = [];
+  let pos = 0;
+  let picked = {};
+  let revealed = {};
+  let timer = null;
+  let deadline = 0;
+  let examStart = 0;
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------------- storage ---------------- */
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.rec) return s;
+    } catch (e) { /* ignore */ }
+    return { rec: {}, wrong: {}, days: {}, totalR: 0, totalW: 0 };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignore */ }
+  }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function record(id, ok) {
+    const r = store.rec[id] || (store.rec[id] = { r: 0, w: 0 });
+    if (ok) { r.r++; store.totalR++; delete store.wrong[id]; }
+    else { r.w++; store.totalW++; store.wrong[id] = 1; }
+    store.days[today()] = 1;
+    save();
+  }
+
+  /* ---------------- helpers ---------------- */
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function digits(n) { return String(n).padStart(2, '0'); }
+
+  /* ---------------- mode switch ---------------- */
+  function start(m) {
+    mode = m;
+    clearInterval(timer);
+    $('timer').classList.add('hidden');
+    document.querySelectorAll('.tabs button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.mode === m);
+    });
+
+    if (m === 'stats') { view = 'stats'; render(); return; }
+
+    view = 'quiz';
+    picked = {};
+    revealed = {};
+    pos = 0;
+
+    if (m === 'practice') {
+      const f = $('filter').value;
+      list = DATA.map((q, i) => i).filter((i) => !f || DATA[i].tag === f);
+      if ($('shuffle').checked) shuffle(list);
+    } else if (m === 'exam') {
+      list = shuffle(DATA.map((q, i) => i)).slice(0, Math.min(30, DATA.length));
+      deadline = Date.now() + 30 * 60 * 1000;
+      examStart = Date.now();
+      $('timer').classList.remove('hidden');
+      updateTimer();
+      timer = setInterval(() => { updateTimer(); }, 1000);
+    } else if (m === 'wrong') {
+      list = Object.keys(store.wrong).map(Number).filter((i) => DATA[i]);
+      if ($('shuffle').checked) shuffle(list);
+    }
+    render();
+  }
+
+  /* ---------------- render ---------------- */
+  function render() {
+    $('quizView').classList.toggle('hidden', view !== 'quiz');
+    $('navView').classList.toggle('hidden', view !== 'quiz');
+    $('statsView').classList.toggle('hidden', view !== 'stats');
+    $('reportView').classList.toggle('hidden', view !== 'report');
+    if (view === 'quiz') renderQuiz();
+    if (view === 'stats') renderStats();
+  }
+
+  function currentId() { return list[pos]; }
+
+  function renderQuiz() {
+    const id = currentId();
+    const q = DATA[id];
+    const isExam = mode === 'exam';
+
+    $('shuffle').parentElement.classList.toggle('hidden', mode !== 'practice' && mode !== 'wrong');
+    $('filter').classList.toggle('hidden', mode !== 'practice');
+    $('submit').classList.toggle('hidden', !isExam);
+    $('next').classList.toggle('hidden', false);
+
+    if (q === undefined) {
+      $('stem').innerHTML = (mode === 'wrong')
+        ? '还没有错题 —— 去“练习”或“模拟考”里做几题吧。'
+        : '题库为空。';
+      $('opts').innerHTML = '';
+      $('fb').classList.add('hidden');
+      $('sol').classList.add('hidden');
+      $('qtag').textContent = '';
+      $('qidx').textContent = '';
+      $('pbar').style.width = '0%';
+      $('prev').disabled = true;
+      $('next').disabled = true;
+      return;
+    }
+
+    $('qtag').innerHTML = q.tag + ' <span style="opacity:.55">·</span> ' + '★'.repeat(q.diff);
+    $('qidx').textContent = '第 ' + (pos + 1) + ' / ' + list.length + ' 题';
+    $('stem').innerHTML = q.stem;
+
+    const answered = picked[id] !== undefined;
+    const show = revealed[id] === true;
+
+    const box = $('opts');
+    box.innerHTML = '';
+    q.opts.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.innerHTML = '<span class="k">' + LETTERS[i] + '</span><span class="o">' + txt + '</span>';
+      if (answered && picked[id] === i) b.classList.add('sel');
+      if (show) {
+        if (i === q.ans) b.classList.add('ok');
+        else if (picked[id] === i) b.classList.add('bad');
+        b.disabled = true;
+      } else {
+        b.disabled = false;
+      }
+      b.addEventListener('click', () => pick(i));
+      box.appendChild(b);
+    });
+
+    const fb = $('fb');
+    const sol = $('sol');
+    if (show) {
+      const ok = picked[id] === q.ans;
+      fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.innerHTML = ok
+        ? '✓ 正确' + (isLast() ? '' : '')
+        : '✗ 选错了，正确答案是 ' + LETTERS[q.ans];
+      fb.classList.remove('hidden');
+      sol.innerHTML = '<span class="lab">解 析</span>' + q.sol;
+      sol.classList.remove('hidden');
+    } else {
+      fb.classList.add('hidden');
+      sol.classList.add('hidden');
+    }
+
+    $('prev').disabled = pos === 0;
+    $('next').disabled = pos >= list.length - 1;
+    $('pbar').style.width = (100 * (pos + 1) / list.length) + '%';
+    renderNav();
+  }
+
+  function renderNav() {
+    const nav = $('navView');
+    if (view !== 'quiz') { nav.classList.add('hidden'); return; }
+    nav.classList.remove('hidden');
+    const g = $('navgrid');
+    g.innerHTML = '';
+    list.forEach((id, k) => {
+      const b = document.createElement('button');
+      b.className = 'nj';
+      b.type = 'button';
+      b.textContent = k + 1;
+      if (mode === 'exam') {
+        if (picked[id] !== undefined) b.classList.add('sel');
+      } else if (revealed[id]) {
+        b.classList.add(picked[id] === DATA[id].ans ? 'ok' : 'bad');
+      }
+      if (k === pos) b.classList.add('cur');
+      b.addEventListener('click', () => { pos = k; renderQuiz(); });
+      g.appendChild(b);
+    });
+  }
+
+  function isLast() { return pos >= list.length - 1; }
+
+  /* ---------------- interaction ---------------- */
+  function pick(i) {
+    const id = currentId();
+    if (id === undefined) return;
+    if (revealed[id]) return;
+    picked[id] = i;
+    if (mode === 'exam') {
+      renderQuiz();
+      return;
+    }
+    const ok = i === DATA[id].ans;
+    revealed[id] = true;
+    record(id, ok);
+    renderQuiz();
+  }
+
+  function go(d) {
+    if (view !== 'quiz') return;
+    const n = pos + d;
+    if (n < 0 || n >= list.length) return;
+    pos = n;
+    renderQuiz();
+  }
+
+  /* ---------------- exam ---------------- */
+  function updateTimer() {
+    const left = Math.max(0, deadline - Date.now());
+    const m = Math.floor(left / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    $('timer').textContent = digits(m) + ':' + digits(s);
+    if (left <= 0) {
+      clearInterval(timer);
+      finishExam();
+    }
+  }
+
+  function finishExam() {
+    clearInterval(timer);
+    const rows = list.map((id) => ({
+      id,
+      ok: picked[id] === DATA[id].ans,
+      chosen: picked[id],
+    }));
+    const right = rows.filter((r) => r.ok).length;
+    rows.forEach((r) => record(r.id, r.ok));
+    renderReport(rows, right);
+  }
+
+  function renderReport(rows, right) {
+    const total = rows.length;
+    const pct = Math.round((100 * right) / total);
+    const wrongIds = rows.filter((r) => !r.ok).map((r) => r.id);
+    const used = examStart ? Math.round((Date.now() - examStart) / 1000) : 0;
+    const usedStr = used ? Math.floor(used / 60) + ' 分 ' + (used % 60) + ' 秒' : '—';
+    let showAll = false;
+
+    function paint() {
+      const shown = showAll ? rows : rows.filter((r) => !r.ok);
+      let html = '<h2 style="font-family:Microsoft YaHei;font-size:20px;margin:0 0 14px;color:#17395c">模拟考成绩</h2>';
+      html += '<div class="big"><div><div class="num">' + right + '/' + total + '</div>' +
+        '<div class="lbl">答对题数</div></div>' +
+        '<div><div class="num">' + pct + '%</div><div class="lbl">正确率</div></div>' +
+        '<div><div class="num">' + wrongIds.length + '</div><div class="lbl">错题数</div></div>' +
+        '<div><div class="num" style="font-size:22px;padding-top:10px">' + usedStr + '</div>' +
+        '<div class="lbl">用时</div></div></div>';
+
+      html += '<div class="actions" style="margin:0 0 14px">' +
+        '<button class="btn small" id="again">再考一次</button>' +
+        (wrongIds.length ? '<button class="btn small ghost" id="redoWrong">重做本次错题</button>' : '') +
+        '<button class="btn small ghost" id="toggleAll">' + (showAll ? '只看错题' : '查看全部 ' + total + ' 题') + '</button>' +
+        '</div>';
+
+      html += '<div class="muted" style="margin:6px 0 2px">' +
+        (showAll ? '逐题回顾（全部）' : '逐题回顾（只显示错题）') + '</div>';
+
+      if (!shown.length) {
+        html += '<div class="empty">全部答对，漂亮！</div>';
+      } else {
+        shown.forEach((r) => {
+          const q = DATA[r.id];
+          const k = rows.indexOf(r) + 1;
+          html += '<div class="rev"><div class="st ' + (r.ok ? 'ok' : 'bad') + '">' + (r.ok ? '✓' : '✗') + '</div>' +
+            '<div class="body"><div class="q"><b>' + k + '.</b> ' + q.stem + '</div>' +
+            '<div class="a">你的答案：' + (r.chosen === undefined ? '未作答' : LETTERS[r.chosen]) +
+            '　正确答案：' + LETTERS[q.ans] + '　<span class="chip">' + q.tag + '</span></div>' +
+            '<div class="sol" style="margin-top:8px"><span class="lab">解 析</span>' + q.sol + '</div>' +
+            '</div></div>';
+        });
+      }
+      $('reportView').innerHTML = html;
+      render();
+      $('again').onclick = () => start('exam');
+      $('toggleAll').onclick = () => { showAll = !showAll; paint(); };
+      const rw = $('redoWrong');
+      if (rw) rw.onclick = () => {
+        list = wrongIds.slice();
+        picked = {}; revealed = {}; pos = 0;
+        mode = 'wrong'; view = 'quiz';
+        document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.mode === 'wrong'));
+        render();
+      };
+    }
+
+    view = 'report';
+    paint();
+  }
+
+  /* ---------------- stats ---------------- */
+  function renderStats() {
+    const ids = Object.keys(store.rec);
+    const answered = ids.reduce((s, k) => s + store.rec[k].r + store.rec[k].w, 0);
+    const right = store.totalR || 0;
+    const acc = answered ? Math.round((100 * right) / answered) : 0;
+    const wrongN = Object.keys(store.wrong).length;
+    const days = Object.keys(store.days).length;
+
+    let html = '<div class="tiles">' +
+      '<div class="tile"><b>' + answered + '</b><span>累计作答</span></div>' +
+      '<div class="tile"><b>' + acc + '%</b><span>总正确率</span></div>' +
+      '<div class="tile"><b>' + wrongN + '</b><span>待巩固错题</span></div>' +
+      '<div class="tile"><b>' + days + '</b><span>练习天数</span></div>' +
+      '</div><div class="muted" style="margin-bottom:8px">各章正确率</div>';
+
+    TAGS.forEach((t) => {
+      let r = 0, w = 0;
+      DATA.forEach((q, i) => {
+        if (q.tag !== t) return;
+        const rc = store.rec[i];
+        if (rc) { r += rc.r; w += rc.w; }
+      });
+      const n = r + w;
+      const p = n ? Math.round((100 * r) / n) : 0;
+      html += '<div class="bar"><div class="t"><span>' + t + '</span><span>' +
+        (n ? p + '%　（' + n + ' 题）' : '未练习') + '</span></div>' +
+        '<div class="track"><i style="width:' + p + '%"></i></div></div>';
+    });
+
+    html += '<div class="actions" style="margin-top:22px">' +
+      '<button class="btn ghost" id="reset">清空记录</button></div>' +
+      '<div class="muted" style="margin-top:10px;font-size:12px">记录保存在本机浏览器（localStorage），换浏览器或清缓存会丢失。</div>';
+    $('statsView').innerHTML = html;
+    $('reset').onclick = () => {
+      if (!confirm('清空所有作答记录与错题本？')) return;
+      localStorage.removeItem(KEY);
+      store = load();
+      renderStats();
+    };
+  }
+
+  /* ---------------- events ---------------- */
+  document.querySelectorAll('.tabs button').forEach((b) => {
+    b.addEventListener('click', () => start(b.dataset.mode));
+  });
+  $('next').addEventListener('click', () => go(1));
+  $('prev').addEventListener('click', () => go(-1));
+  $('submit').addEventListener('click', () => {
+    if (!confirm('确定交卷？未作答的题按错误计。')) return;
+    finishExam();
+  });
+  $('filter').addEventListener('change', () => { if (mode === 'practice') start('practice'); });
+  $('shuffle').addEventListener('change', () => {
+    if (mode === 'practice') { start('practice'); }
+    else if (mode === 'wrong') { start('wrong'); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (view !== 'quiz') return;
+    const k = e.key;
+    if (k >= '1' && k <= '4') { pick(Number(k) - 1); }
+    else if (/^[a-dA-D]$/.test(k)) { pick(LETTERS.indexOf(k.toUpperCase())); }
+    else if (k === 'ArrowRight' || k === 'Enter') { e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+
+  start('practice');
+})();
+
+</script>
+</body>
+</html>
